@@ -13,3 +13,6 @@ env/
 
 # Environment variables
 .env
+
+# Database
+.db

@@ -1,7 +1,15 @@
 from fastapi import FastAPI
 from starlette.responses import JSONResponse
+from contextlib import asynccontextmanager
+from database import create_db_and_seed
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_db_and_seed()
+    yield
+
+app = FastAPI(lifespan=lifespan)
+
 tasks = [
     {"id": 1, "title": "Learn Django", "done": False},
     {"id": 2, "title": "Get Hired", "done": False},
