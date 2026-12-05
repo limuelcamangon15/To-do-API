@@ -1,7 +1,9 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
+from sqlmodel import Session
 from starlette.responses import JSONResponse
 from contextlib import asynccontextmanager
-from database import create_db_and_seed
+from database import create_db_and_seed, get_session
+from repository import TaskRepository
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -30,25 +32,25 @@ async def root_meta_data():
     }
 
 @app.get("/tasks")
-async def get_tasks():
-    return tasks
+async def get_tasks(session: Session = Depends(get_session)):
+    repo = TaskRepository(session)
+    return repo.get_all()
+
 
 @app.get("/tasks/{id}")
-async def get_tasks_by_id(id: int):
-    for task in tasks:
-        if task["id"] == id:
-            return JSONResponse(
-                status_code=200,
-                content={
-                    "task": task
-                }
-            )
+async def get_task_by_id(id: int, session: Session = Depends(get_session)):
+    repo = TaskRepository(session)
+    task = repo.get_by_id(id)
+
+    if not task:
+        return JSONResponse(
+            status_code=404,
+            content={"error": "Task not found"}
+        )
 
     return JSONResponse(
-        status_code=404,
-        content={
-            "error": f"Task {id} not found"
-        }
+        status_code=200,
+        content={"task": task}
     )
 
 @app.post("/tasks")
