@@ -35,3 +35,15 @@ class TaskRepository:
 
         # return self._serialize(row) if row else None
 
+    def create(self, title: str) -> dict:
+        row = self.session.execute(
+            text(
+                "INSERT INTO tasks (title, done) VALUES (:title, :done) "
+                 "RETURNING id, title, done"
+            ),
+            {"title": title, "done": False}
+        ).mappings().one()
+
+        self.session.commit()
+
+        return self._serialize(row)

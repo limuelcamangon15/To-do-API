@@ -54,29 +54,20 @@ async def get_task_by_id(id: int, session: Session = Depends(get_session)):
     )
 
 @app.post("/tasks")
-async def create_task(title: str):
-    if not title.strip():
-        return JSONResponse(
-            status_code=400,
-            content={
-                "error": "Title cannot be empty"
-            }
-        )
+async def create_task(title: str, session: Session = Depends(get_session)):
+   if title.strip() == "":
+       return JSONResponse(status_code=400, content={"error": "Title cannot be empty"})
 
-    if len(tasks) == 0:
-        task_id = 1
-    else:
-        task_id = tasks[-1]["id"] + 1
+   if len(title) < 2:
+       return JSONResponse(status_code=400, content={"error": "Title must be at least 2 characters long"})
 
-    new_task = {"id": task_id, "title": title, "done": False}
-    tasks.append(new_task)
+   repo = TaskRepository(session)
+   task = repo.create(title)
 
-    return JSONResponse(
-        status_code=201,
-        content={
-            "new_task": new_task
-        }
-    )
+   if not task:
+       return JSONResponse(status_code=500, content={"error": "Failed to create task"})
+
+   return JSONResponse(status_code=201, content={"new_task": task})
 
 @app.put("/tasks/{id}")
 async def update_task(id: int, title: str, done: bool):
