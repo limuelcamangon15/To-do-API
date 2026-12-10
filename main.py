@@ -69,19 +69,29 @@ async def create_task(title: str, session: Session = Depends(get_session)):
 
    return JSONResponse(status_code=201, content={"new_task": task})
 
+
 @app.put("/tasks/{id}")
-async def update_task(id: int, title: str, done: bool):
-    if not title.strip():
+async def update_task(id: int, title: str, done: bool = False, session: Session = Depends(get_session)):
+    repo = TaskRepository(session)
+
+    if title.strip() == "":
         return JSONResponse(status_code=400, content={"error": "Title cannot be empty"})
 
-    for task in tasks:
-        if task["id"] == id:
-            task["title"] = title
-            task["done"] = done
+    if len(title) < 2:
+        return JSONResponse(status_code=400, content={"error": "Title must be at least 2 characters long"})
 
-            return JSONResponse(status_code=200, content={"updated_task": task})
+    updated_task = repo.update(id, title, done)
 
-    return JSONResponse(status_code=404, content={"error": "Task not found"})
+    if not updated_task:
+        return JSONResponse(status_code=404, content={"error": "The task you are trying to update does not exist"})
+
+    return JSONResponse(
+        status_code=200,
+        content={
+             "task": updated_task,
+             "message": "Task updated successfully"
+             }
+    )
 
 @app.delete("/tasks/{id}")
 async def delete_task(id: int):

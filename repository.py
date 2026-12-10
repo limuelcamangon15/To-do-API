@@ -47,3 +47,16 @@ class TaskRepository:
         self.session.commit()
 
         return self._serialize(row)
+
+    def update(self, id: int, title: str, done: bool) -> Optional[dict]:
+        row = self.session.execute(
+            text("UPDATE tasks "
+                 "SET title = :title, done = :done "
+                 "WHERE id = :id "
+                 "RETURNING id, title, done"),
+            {"title": title, "done": done, "id": id}
+        ).mappings().first()
+
+        self.session.commit()
+
+        return self._serialize(row) if row else None
