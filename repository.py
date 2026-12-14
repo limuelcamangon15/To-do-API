@@ -60,3 +60,13 @@ class TaskRepository:
         self.session.commit()
 
         return self._serialize(row) if row else None
+
+    def delete(self, id: int) -> Optional[dict]:
+        result = self.session.execute(
+            text("DELETE FROM tasks WHERE id = :id"),
+            {"id": id}
+        )
+
+        self.session.commit()
+
+        return result.rowcount > 0

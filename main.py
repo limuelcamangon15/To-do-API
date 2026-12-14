@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Response
 from sqlmodel import Session
 from starlette.responses import JSONResponse
 from contextlib import asynccontextmanager
@@ -94,11 +94,12 @@ async def update_task(id: int, title: str, done: bool = False, session: Session 
     )
 
 @app.delete("/tasks/{id}")
-async def delete_task(id: int):
-    for task in tasks:
-        if task["id"] == id:
-            tasks.remove(task)
+async def delete_task(id: int, session: Session = Depends(get_session)):
+    repo = TaskRepository(session)
 
-            return JSONResponse(status_code=204, content={})
+    deleted = repo.delete(id)
 
-    return JSONResponse(status_code=404, content={"error": "Task does not exist"})
+    if not deleted:
+        return JSONResponse(status_code=404, content={"error": "Task not found"})
+
+    return Response(status_code=204)
