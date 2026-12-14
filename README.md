@@ -2,7 +2,7 @@
 
  A simple RESTful To-do API built with **FastAPI** and **Python**.
 
- This project provides endpoints for creating, reading, updating, and deleting tasks. Tasks are currently stored in an in-memory Python list, so the data will be reset whenever the application restarts.
+ This project provides endpoints for creating, reading, updating, and deleting tasks. Tasks are stored in SQLite Database and works locally only.
 
  ## Features
 
