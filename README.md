@@ -394,7 +394,7 @@ pip install -r requirements.txt
 
  ## Data Storage
 
- This project currently uses an in-memory Python list:
+ This project uses SQLite Database to store data persistently:
 
 ```
 tasks = [
@@ -404,10 +404,5 @@ tasks = [
 ]
 ```
 
- Because there is no database, all changes are temporary.
-
- If the application is restarted:
-
- - Newly created tasks are lost.
-- Deleted tasks return.
-- Updated tasks return to their original values.
+ #### Why SQLite as the Database?
+SQLite Database supports persistent data even if the application restarts, it is also very lightweight, user friendly specifically due to its zero setup and is good for medium to small scale applications.
