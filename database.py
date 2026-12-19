@@ -1,11 +1,18 @@
+import os
 from typing import Optional, Generator
 from sqlalchemy import text
 from sqlmodel import SQLModel, Field, Session, create_engine, select
+from dotenv import load_dotenv
+
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///tasks.db")
 
 sqlite_file_name = 'tasks.db'
 sqlite_url = f"sqlite:///{sqlite_file_name}"
+connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
-engine = create_engine(sqlite_url, connect_args={'check_same_thread': False})
+engine = create_engine(DATABASE_URL, connect_args=connect_args)
 
 class Task(SQLModel, table=True):
     __tablename__ = "tasks"
