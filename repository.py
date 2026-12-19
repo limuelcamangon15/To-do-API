@@ -66,7 +66,6 @@ class TaskRepository:
             text("DELETE FROM tasks WHERE id = :id"),
             {"id": id}
         )
-
         self.session.commit()
 
         return result.rowcount > 0
