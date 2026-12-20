@@ -406,3 +406,6 @@ tasks = [
 
  #### Why SQLite as the Database?
 SQLite Database supports persistent data even if the application restarts, it is also very lightweight, user friendly specifically due to its zero setup and is good for medium to small scale applications.
+
+## Run with Docker using one command
+to run the entire api + database use the command `docker compose up --build -d` 
