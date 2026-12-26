@@ -4,15 +4,15 @@ from starlette.responses import JSONResponse
 from contextlib import asynccontextmanager
 from database import create_db_and_seed, get_session
 from repository import TaskRepository
+from auth import auth_router
 
-from supabase_client import supabase
-print("hello bai")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_db_and_seed()
     yield
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(auth_router)
 
 @app.get("/health")
 async def health():
